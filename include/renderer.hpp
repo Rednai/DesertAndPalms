@@ -1,6 +1,8 @@
 #ifndef RENDERER_HPP
 #define RENDERER_HPP
 
+#include <island.hpp>
+
 BEGIN_VISUALIZER_NAMESPACE
 
 class Camera;
@@ -30,14 +32,14 @@ public:
     void UpdateCamera();
 
 private:
-    GLuint m_UBO, m_VBO, m_IBO, m_VAO, m_ShaderProgram;
-
-    uint32_t m_IndexCount;
+    GLuint m_UBO;
 
     glm::mat4* m_UBOData;
 
     std::shared_ptr<Camera> m_Camera;
     uint32_t m_ViewportWidth, m_ViewportHeight;
+
+    Island island;
 };
 
 END_VISUALIZER_NAMESPACE
