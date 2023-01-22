@@ -14,8 +14,13 @@ BEGIN_VISUALIZER_NAMESPACE
 
 bool Renderer::Initialize()
 {
-    // Initialize UBO
     {
+        // Initialize scene objects
+        m_objects.push_back(new Island());
+    }
+
+    {
+        // Initialize UBO
         const size_t UBOSize = sizeof(glm::mat4);
 
         GL_CALL(glCreateBuffers, 1, &m_UBO);
@@ -27,7 +32,9 @@ bool Renderer::Initialize()
         GL_CALL(glFlushMappedNamedBufferRange, m_UBO, 0, UBOSize);
     }
 
-    island.Initialize();
+    // Initialize all objects
+    for (Object* obj : m_objects)
+        obj->Initialize();
 
     return true;
 }
@@ -38,20 +45,25 @@ void Renderer::Render()
 
     GL_CALL(glBindBufferBase, GL_UNIFORM_BUFFER, 0, m_UBO);
 
-    island.Render();
+    // Render all objects
+    for (Object* obj : m_objects)
+        obj->Render();
 
     GL_CALL(glBindBufferBase, GL_UNIFORM_BUFFER, 0, 0);
 }
 
 void Renderer::Cleanup()
 {
-    m_UBOData = nullptr;
-
     // Clean UBO
+    m_UBOData = nullptr;
     GL_CALL(glUnmapNamedBuffer, m_UBO);
     GL_CALL(glDeleteBuffers, 1, &m_UBO);
 
-    island.Cleanup();
+    // Clean all objects
+    for (Object* obj : m_objects) {
+        obj->Cleanup();
+        delete obj;
+    }
 }
 
 void Renderer::UpdateViewport(uint32_t width, uint32_t height)

@@ -39,7 +39,7 @@ private:
     std::shared_ptr<Camera> m_Camera;
     uint32_t m_ViewportWidth, m_ViewportHeight;
 
-    Island island;
+    std::vector<Object *> m_objects;
 };
 
 END_VISUALIZER_NAMESPACE

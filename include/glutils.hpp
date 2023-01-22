@@ -5,6 +5,10 @@ BEGIN_VISUALIZER_NAMESPACE
 
 void CheckGLError(const std::string_view& functionName, const std::string_view& fileName, const int32_t lineNumber);
 
+bool CreateProgram(GLuint& shaderProgram, const std::string& vertexFile, const std::string& fragmentFile);
+bool CompileVertexShader(GLuint& shader, const int shaderType, const std::string& sourcePath);
+bool LinkShaderProgram(const GLuint& shaderProgram, const GLuint& vertexShader, const GLuint& fragmentShader);
+
 // Define this to 0 if you don't want to check errors anymore
 #define DEBUG_GL_CALLS 1
 
