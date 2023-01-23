@@ -1,21 +1,20 @@
 #version 450 core
 
-layout(location = 0) out vec4 outColor;
+layout (location = 0) in vec3 inPosition;
+layout (location = 1) in vec3 inNormal;
 
-layout(location = 0) in vec3 inPosition;
+layout (location = 0) out vec4 outColor;
 
-layout (std140, binding = 0) uniform Matrix
+layout (std140, binding = 0) uniform uniformLayout
 {
-	mat4 modelViewProjection;
+    mat4 viewProjectionMatrix;
+    vec4 ambientColor;
+    vec4 diffuseColor;
+    vec4 specularColor;
+    vec4 data; // shininess, irradiPerp
+    vec4 lightDirection;
+    vec4 lightColor;
 };
-
-const vec4 ambientColor = vec4(0.96, 0.63, 0.11, 1.0);
-const vec4 diffuseColor = vec4(0.96, 0.63, 0.11, 1.0);
-const vec4 specularColor = vec4(1.0, 1.0, 1.0, 1.0);
-const float shininess = 20.0;
-const float irradiPerp = 1.0;
-const vec3 lightDirection = vec3(0.3, -1., 0.3);
-const vec4 lightColor = vec4(1.0, 1.0, 1.0, 1.0);
 
 vec3 phongBRDF(vec3 lightDir, vec3 viewDir, vec3 normal, vec3 phongDiffuseCol, vec3 phongSpecularCol, float phongShininess) {
   vec3 color = phongDiffuseCol;
@@ -26,15 +25,15 @@ vec3 phongBRDF(vec3 lightDir, vec3 viewDir, vec3 normal, vec3 phongDiffuseCol, v
 }
 
 void main() {
-  vec3 lightDir = normalize(-lightDirection);
+  vec3 lightDir = normalize(-lightDirection.xyz);
   vec3 viewDir = normalize(-inPosition);
-  vec3 n = normalize(vec3(0, 1, 0));
+  vec3 n = normalize(inNormal);
 
   vec3 radiance = ambientColor.rgb;
   
-  float irradiance = max(dot(lightDir, n), 0.0) * irradiPerp;
+  float irradiance = max(dot(lightDir, n), 0.0) * data.y;
   if(irradiance > 0.0) {
-    vec3 brdf = phongBRDF(lightDir, viewDir, n, diffuseColor.rgb, specularColor.rgb, shininess);
+    vec3 brdf = phongBRDF(lightDir, viewDir, n, diffuseColor.rgb, specularColor.rgb, data.x);
     radiance += brdf * irradiance * lightColor.rgb;
   }
 

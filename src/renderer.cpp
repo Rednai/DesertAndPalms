@@ -26,8 +26,18 @@ bool Renderer::Initialize()
         GL_CALL(glCreateBuffers, 1, &m_UBO);
         GL_CALL(glNamedBufferStorage, m_UBO, UBOSize, nullptr, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT);
 
-        m_UBOData = (glm::mat4 *)GL_CALL(glMapNamedBufferRange, m_UBO, 0, UBOSize, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT);
-        *m_UBOData = m_Camera->GetProjectionMatrix();
+        UBOData uboData;
+
+        uboData.viewProjectionMatrix = m_Camera->GetProjectionMatrix();
+        uboData.ambientColor         = glm::vec4(0.96f, 0.63f, 0.11f, 1.0f);
+        uboData.diffuseColor         = glm::vec4(0.96f, 0.63f, 0.11f, 1.0f);
+        uboData.specularColor        = glm::vec4(0.5f, 0.5f, 0.5f, 1.0f);
+        uboData.data                 = glm::vec4(0.5f, 1.0f, 0.0f, 0.0f);
+        uboData.lightDirection       = glm::vec4(0.3f, -1.0f, 0.3f, 0.0f);
+        uboData.lightColor           = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+
+        m_UBOData = (UBOData *)GL_CALL(glMapNamedBufferRange, m_UBO, 0, UBOSize, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT);
+        *m_UBOData = uboData;
 
         GL_CALL(glFlushMappedNamedBufferRange, m_UBO, 0, UBOSize);
     }

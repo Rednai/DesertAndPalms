@@ -32,9 +32,20 @@ public:
     void UpdateCamera();
 
 private:
+    struct UBOData
+    {
+        glm::mat4 viewProjectionMatrix;
+        glm::vec4 ambientColor;
+        glm::vec4 diffuseColor;
+        glm::vec4 specularColor;
+        glm::vec4 data; // shininess, irradiPerp
+        glm::vec4 lightDirection;
+        glm::vec4 lightColor;
+    };
+
     GLuint m_UBO;
 
-    glm::mat4* m_UBOData;
+    UBOData* m_UBOData;
 
     std::shared_ptr<Camera> m_Camera;
     uint32_t m_ViewportWidth, m_ViewportHeight;
