@@ -12,10 +12,11 @@ bool Island::Initialize()
 {
 	// Load island object
 	objl::Loader file;
-	if (file.LoadFile(ISLAND_FILE_PATH))
-		std::cout << "Load" << std::endl;
-	else
-		std::cout << "unload" << std::endl;
+	
+	if (!file.LoadFile(ISLAND_FILE_PATH)) {
+		std::cerr << "Unable to load Island." << std::endl;
+		return false;
+	}
 
 	struct vertexData {
 		glm::vec3 position;

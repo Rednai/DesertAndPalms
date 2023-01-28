@@ -1,8 +1,7 @@
 #ifndef RENDERER_HPP
 #define RENDERER_HPP
 
-#include <island.hpp>
-//#include <triangle.hpp>
+#include <object.hpp>
 #include <stb_image.h>
 
 BEGIN_VISUALIZER_NAMESPACE

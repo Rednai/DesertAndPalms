@@ -25,6 +25,7 @@ find_package(cxxopts REQUIRED  PATHS "extern/cxxopts")
 include_directories("extern/stb")
 include_directories("extern/KHR")
 include_directories("extern/shader")
+include_directories("extern/objLoader")
 
 file(GLOB_RECURSE SOURCES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "src/*.cpp")
 file(GLOB_RECURSE HEADERS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} "include/*.hpp")

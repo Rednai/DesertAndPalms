@@ -1,27 +1,28 @@
-#include <GL/glew.h>
-#include<filesystem>
-namespace fs = std::filesystem;
-
 #pragma warning(push, 0)
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include <glm/gtc/constants.hpp>
+
+#include <GL/glew.h>
+#include <stb_image.h>
+#include <shader_m.h>
+#include <filesystem>
+namespace fs = std::filesystem;
 #pragma warning(pop, 0)
 
 #include <glutils.hpp>
 #include <camera.hpp>
 #include <renderer.hpp>
-#include <stb_image.h>
+#include <island.hpp>
+#include <palm.hpp>
 
 BEGIN_VISUALIZER_NAMESPACE
-#include <shader_m.h>
 
 bool Renderer::Initialize()
 {
     {
         // Initialize scene objects
-       m_objects.push_back(new Island());
-        //m_objects.push_back(new Triangle());
+        m_objects.push_back(new Island());
+        m_objects.push_back(new Palm());
     }
 
     {
@@ -34,8 +35,8 @@ bool Renderer::Initialize()
         UBOData uboData;
 
         uboData.viewProjectionMatrix = m_Camera->GetProjectionMatrix();
-        uboData.ambientColor = glm::vec4(0.96f, 0.63f, 0.11f, 1.0f);
-        uboData.diffuseColor = glm::vec4(0.96f, 0.63f, 0.11f, 1.0f);
+        uboData.ambientColor         = glm::vec4(0.96f, 0.63f, 0.11f, 1.0f);
+        uboData.diffuseColor         = glm::vec4(0.96f, 0.63f, 0.11f, 1.0f);
         uboData.specularColor        = glm::vec4(0.5f, 0.5f, 0.5f, 1.0f);
         uboData.data                 = glm::vec4(0.5f, 1.0f, 0.0f, 0.0f);
         uboData.lightDirection       = glm::vec4(0.3f, -1.0f, 0.3f, 0.0f);
@@ -46,27 +47,30 @@ bool Renderer::Initialize()
 
         GL_CALL(glFlushMappedNamedBufferRange, m_UBO, 0, UBOSize);
     }
-    SetupSkyBox();
+    //SetupSkyBox();
+
+    // Disable cullface
+    GL_CALL(glDisable, GL_CULL_FACE);
 
     // Initialize all objects
     for (Object* obj : m_objects)
         obj->Initialize();
-
 
     return true;
 }
 
 void Renderer::Render()
 {
-    LoadShader();
     GL_CALL(glClear, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    Shader skyboxShader("../../src/shaders/skybox.vert", "../../src/shaders/skybox.frag");
+    GL_CALL(glBindBufferBase, GL_UNIFORM_BUFFER, 0, m_UBO);
+    
+    //LoadShader();
+    //LoadSkyBoxShader();
+
     // Render all objects
     for (Object* obj : m_objects) 
         obj->Render();
-
-    LoadSkyBoxShader();
     
     GL_CALL(glBindBufferBase, GL_UNIFORM_BUFFER, 0, 0);
 }
@@ -103,6 +107,8 @@ void Renderer::UpdateCamera()
     GL_CALL(glFlushMappedNamedBufferRange, m_UBO, 0, sizeof(glm::mat4));
 }
 
+// ---------------------------------------------------
+
 void Renderer::LoadSkyBoxShader() {
     Shader skyboxShader("../../src/shaders/skybox.vert", "../../src/shaders/skybox.frag");
     glDepthFunc(GL_LEQUAL);  // change depth function so depth test passes when values are equal to depth buffer's content
@@ -125,7 +131,6 @@ void Renderer::LoadSkyBoxShader() {
 
 void Renderer::LoadShader() {
     Shader shader("../../src/shaders/cubemaps.vert", "../../src/shaders/cubemaps.frag");
-    GL_CALL(glBindBufferBase, GL_UNIFORM_BUFFER, 0, m_UBO);
     shader.use();
     Camera camera = *m_Camera.get();
     glm::mat4 model = glm::mat4(1.0f);
@@ -338,5 +343,7 @@ unsigned int loadTexture(char const* path)
 
     return textureID;
 }
+
+// ---------------------------------------------------
 
 END_VISUALIZER_NAMESPACE
