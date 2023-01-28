@@ -2,6 +2,8 @@
 #define RENDERER_HPP
 
 #include <island.hpp>
+//#include <triangle.hpp>
+#include <stb_image.h>
 
 BEGIN_VISUALIZER_NAMESPACE
 
@@ -25,8 +27,12 @@ public:
     Renderer& operator=(Renderer&&) = delete;
 
     bool Initialize();
+    void SetupSkyBox();
+    void LoadShader();
+    void LoadSkyBoxShader();
     void Render();
     void Cleanup();
+    unsigned int loadCubemap(std::vector<std::string> faces);
 
     void UpdateViewport(uint32_t width, uint32_t height);
     void UpdateCamera();
@@ -49,7 +55,9 @@ private:
 
     std::shared_ptr<Camera> m_Camera;
     uint32_t m_ViewportWidth, m_ViewportHeight;
-
+    unsigned int cubeVAO, cubeVBO;
+    unsigned int skyboxVAO, skyboxVBO;
+    unsigned int cubemapTexture;
     std::vector<Object *> m_objects;
 };
 

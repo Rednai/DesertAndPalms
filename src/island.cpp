@@ -12,7 +12,10 @@ bool Island::Initialize()
 {
 	// Load island object
 	objl::Loader file;
-	file.LoadFile(ISLAND_FILE_PATH);
+	if (file.LoadFile(ISLAND_FILE_PATH))
+		std::cout << "Load" << std::endl;
+	else
+		std::cout << "unload" << std::endl;
 
 	struct vertexData {
 		glm::vec3 position;
@@ -54,7 +57,7 @@ bool Island::Initialize()
 		GL_CALL(glVertexArrayAttribFormat, m_VAO, 1, 3, GL_FLOAT, sizeof(glm::vec3), 0);
 	}
 
-    if (!CreateProgram(m_ShaderProgram, "../../src/shaders/phong.vert", "../../src/shaders/phong.frag")) return false;
+	if (!CreateProgram(m_ShaderProgram, "../../src/shaders/phong.vert", "../../src/shaders/phong.frag")) return false;
 
 	return true;
 }
