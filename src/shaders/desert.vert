@@ -9,10 +9,6 @@ layout (location = 1) out vec3 outNormal;
 layout (std140, binding = 0) uniform uniformLayout
 {
     mat4 viewProjectionMatrix;
-    vec4 ambientColor;
-    vec4 diffuseColor;
-    vec4 specularColor;
-    vec4 data; // shininess, irradiPerp
     vec4 lightDirection;
     vec4 lightColor;
 };
@@ -20,6 +16,6 @@ layout (std140, binding = 0) uniform uniformLayout
 void main()
 {
 	gl_Position = viewProjectionMatrix * vec4(inPosition, 1.);
-	outPosition = vec3(gl_Position) / gl_Position.w;
-    outNormal = inNormal;
+	outPosition = inPosition;
+    outNormal   = inNormal;
 }

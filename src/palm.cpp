@@ -1,6 +1,5 @@
 #pragma warning(push, 0)
-#include <glm/glm.hpp>
-#include <objLoader.hpp>
+#include <glm/gtx/transform.hpp>
 #pragma warning(pop, 0)
 
 #include <palm.hpp>
@@ -10,79 +9,90 @@ BEGIN_VISUALIZER_NAMESPACE
 
 bool Palm::Initialize()
 {
-	// Load Palm object
-	objl::Loader file;
+	m_objPath = PALM_FILE_PATH;
 
-	if (!file.LoadFile(PALM_FILE_PATH)) {
-		std::cerr << "Unable to load Palm." << std::endl;
-		return false;
-	}
+	if (!Object::Initialize()) return false;
 
-	struct vertexData {
-		glm::vec3 position;
-		glm::vec3 normal;
-	};
+	parseTransforms();
 
-	{
-		// Initialize VBO
-		m_VertexCount = static_cast<uint32_t>(file.LoadedVertices.size());
-		std::vector<vertexData> vertex(m_VertexCount);
+	GL_CALL(glCreateBuffers, 1, &m_SSBO);
+	GL_CALL(glNamedBufferStorage, m_SSBO, m_instanceCount * sizeof(glm::vec4), m_translations.data(), 0);
 
-		for (unsigned int i = 0; i < m_VertexCount; i++) {
-			vertex[i].position = glm::vec3(file.LoadedVertices[i].Position.X, file.LoadedVertices[i].Position.Y, file.LoadedVertices[i].Position.Z);
-			vertex[i].normal = glm::vec3(file.LoadedVertices[i].Normal.X, file.LoadedVertices[i].Normal.Y, file.LoadedVertices[i].Normal.Z);
-		}
-
-		GL_CALL(glCreateBuffers, 1, &m_VBO);
-		GL_CALL(glNamedBufferStorage, m_VBO, sizeof(vertexData) * m_VertexCount, vertex.data(), 0);
-	}
-
-	{
-		// Initialize IBO
-		m_IndexCount = static_cast<uint32_t>(file.LoadedIndices.size());
-
-		GL_CALL(glCreateBuffers, 1, &m_IBO);
-		GL_CALL(glNamedBufferStorage, m_IBO, sizeof(unsigned int) * m_IndexCount, file.LoadedIndices.data(), 0);
-	}
-
-	{
-		// Initialize VAO
-		GL_CALL(glCreateVertexArrays, 1, &m_VAO);
-		GL_CALL(glVertexArrayElementBuffer, m_VAO, m_IBO);
-		GL_CALL(glVertexArrayVertexBuffer, m_VAO, 0, m_VBO, 0, sizeof(vertexData));
-		GL_CALL(glEnableVertexArrayAttrib, m_VAO, 0);
-		GL_CALL(glEnableVertexArrayAttrib, m_VAO, 1);
-		GL_CALL(glVertexArrayAttribBinding, m_VAO, 0, 0);
-		GL_CALL(glVertexArrayAttribBinding, m_VAO, 1, 0);
-		GL_CALL(glVertexArrayAttribFormat, m_VAO, 0, 3, GL_FLOAT, GL_FALSE, 0);
-		GL_CALL(glVertexArrayAttribFormat, m_VAO, 1, 3, GL_FLOAT, sizeof(glm::vec3), 0);
-	}
-
-	if (!CreateProgram(m_ShaderProgram, "../../src/shaders/phong.vert", "../../src/shaders/phong.frag")) return false;
+	if (!CreateProgram(m_ShaderProgram, "../../src/shaders/palm.vert", "../../src/shaders/phong.frag")) return false;
 
 	return true;
 }
 
 void Palm::Render()
 {
-	GL_CALL(glBindVertexArray, m_VAO);
-
 	GL_CALL(glUseProgram, m_ShaderProgram);
 
-	GL_CALL(glDrawElements, GL_TRIANGLES, m_IndexCount, GL_UNSIGNED_INT, nullptr);
+	GLint ambientColor	= glGetUniformLocation(m_ShaderProgram, "ambientColor");
+	GLint diffuseColor	= glGetUniformLocation(m_ShaderProgram, "diffuseColor");
+	GLint specularColor = glGetUniformLocation(m_ShaderProgram, "specularColor");
+	GLint shininess		= glGetUniformLocation(m_ShaderProgram, "shininess");
+	GLint irradiPerp	= glGetUniformLocation(m_ShaderProgram, "irradiPerp");
 
-	GL_CALL(glBindVertexArray, 0);;
+	glUniform4f(ambientColor, 0.53f, 0.77f, 0.34f, 1.0f);
+	glUniform4f(diffuseColor, 0.53f, 0.77f, 0.34f, 1.0f);
+	glUniform4f(specularColor, 0.5f, 0.5f, 0.5f, 1.0f);
+	glUniform1f(shininess, 0.5f);
+	glUniform1f(irradiPerp, 0.5f);
+
+	GL_CALL(glBindVertexArray, m_VAO);
+
+	GL_CALL(glBindBufferBase, GL_SHADER_STORAGE_BUFFER, 1, m_SSBO);
+
+	GL_CALL(glDrawElementsInstanced, GL_TRIANGLES, m_IndexCount, GL_UNSIGNED_INT, nullptr, m_instanceCount);
+
+	GL_CALL(glBindBufferBase, GL_SHADER_STORAGE_BUFFER, 1, 0);
+
+	GL_CALL(glBindVertexArray, 0);
 }
 
 void Palm::Cleanup()
 {
-	// Destroy all the buffers
-	GL_CALL(glDeleteVertexArrays, 1, &m_VAO);
+	GL_CALL(glDeleteBuffers, 1, &m_SSBO);
 
-	GL_CALL(glDeleteProgram, m_ShaderProgram);
+	Object::Cleanup();
+}
 
-	GL_CALL(glDeleteBuffers, 1, &m_VBO);
-	GL_CALL(glDeleteBuffers, 1, &m_IBO);
+bool Palm::parseTransforms()
+{
+	std::ifstream file;
+	std::string line;
+	std::vector<std::string> numbers;
+
+	file.open(PALM_POSITIONS_FILE_PATH);
+
+	if (!file.is_open()) {
+		std::cerr << "Unable to open palm positions file." << std::endl;
+		return false;
+	}
+
+	std::getline(file, line);
+	m_instanceCount = std::stoi(line);
+
+	for (unsigned int i = 0; i < m_instanceCount; i++) {
+		std::getline(file, line);
+		size_t pos = 0;
+
+		while ((pos = line.find_first_of(" ")) != std::string::npos) {
+			numbers.push_back(line.substr(0, pos));
+			line.erase(0, pos + 1);
+		}
+
+		m_translations.push_back(glm::vec4(
+			std::stof(numbers[0]),
+			std::stof(numbers[1]),
+			std::stof(numbers[2]),
+			std::stof(numbers[3])
+		));
+
+		numbers.clear();
+	}
+
+	return true;
 }
 
 END_VISUALIZER_NAMESPACE

@@ -1,9 +1,9 @@
 #pragma once
 
-#include <GL/glew.h>
 #include <object.hpp>
 
 #define PALM_FILE_PATH "..\\..\\res\\palm.obj"
+#define PALM_POSITIONS_FILE_PATH "..\\..\\res\\palmTransfo.txt"
 
 BEGIN_VISUALIZER_NAMESPACE
 
@@ -18,8 +18,11 @@ public:
     void Cleanup();
 
 private:
-    GLuint m_VAO, m_VBO, m_IBO, m_ShaderProgram;
-    uint32_t m_VertexCount, m_IndexCount;
+    bool parseTransforms();
+
+    unsigned int m_instanceCount;
+    std::vector<glm::vec4> m_translations;
+    GLuint m_SSBO;
 };
 
 END_VISUALIZER_NAMESPACE

@@ -12,7 +12,7 @@ namespace fs = std::filesystem;
 #include <glutils.hpp>
 #include <camera.hpp>
 #include <renderer.hpp>
-#include <island.hpp>
+#include <desert.hpp>
 #include <palm.hpp>
 
 BEGIN_VISUALIZER_NAMESPACE
@@ -21,13 +21,13 @@ bool Renderer::Initialize()
 {
     {
         // Initialize scene objects
-        m_objects.push_back(new Island());
+        m_objects.push_back(new Desert());
         m_objects.push_back(new Palm());
     }
 
     {
         // Initialize UBO
-        const size_t UBOSize = sizeof(glm::mat4);
+        const size_t UBOSize = sizeof(UBOData);
 
         GL_CALL(glCreateBuffers, 1, &m_UBO);
         GL_CALL(glNamedBufferStorage, m_UBO, UBOSize, nullptr, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT);
@@ -35,10 +35,6 @@ bool Renderer::Initialize()
         UBOData uboData;
 
         uboData.viewProjectionMatrix = m_Camera->GetProjectionMatrix();
-        uboData.ambientColor         = glm::vec4(0.96f, 0.63f, 0.11f, 1.0f);
-        uboData.diffuseColor         = glm::vec4(0.96f, 0.63f, 0.11f, 1.0f);
-        uboData.specularColor        = glm::vec4(0.5f, 0.5f, 0.5f, 1.0f);
-        uboData.data                 = glm::vec4(0.5f, 1.0f, 0.0f, 0.0f);
         uboData.lightDirection       = glm::vec4(0.3f, -1.0f, 0.3f, 0.0f);
         uboData.lightColor           = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
@@ -71,7 +67,7 @@ void Renderer::Render()
     // Render all objects
     for (Object* obj : m_objects) 
         obj->Render();
-    
+
     GL_CALL(glBindBufferBase, GL_UNIFORM_BUFFER, 0, 0);
 }
 
