@@ -26,12 +26,8 @@ public:
     Renderer& operator=(Renderer&&) = delete;
 
     bool Initialize();
-    void SetupSkyBox();
-    void LoadShader();
-    void LoadSkyBoxShader();
     void Render();
     void Cleanup();
-    unsigned int loadCubemap(std::vector<std::string> faces);
 
     void UpdateViewport(uint32_t width, uint32_t height);
     void UpdateCamera();
@@ -44,10 +40,6 @@ private:
     std::shared_ptr<Camera> m_Camera;
     uint32_t m_ViewportWidth, m_ViewportHeight;
     std::vector<Object *> m_objects;
-
-    unsigned int cubeVAO, cubeVBO;
-    unsigned int skyboxVAO, skyboxVBO;
-    unsigned int cubemapTexture;
 };
 
 END_VISUALIZER_NAMESPACE
