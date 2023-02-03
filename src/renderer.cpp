@@ -43,12 +43,18 @@ bool Renderer::Initialize()
     // Disable cullface
     GL_CALL(glDisable, GL_CULL_FACE);
 
-    // Initialize all objects
-    for (Object* obj : m_objects)
-        if (!obj->Initialize()) {
-            std::cerr << "Couldn't initialize an object." << std::endl;
-            return false;
-        }
+    {
+        std::cout << "Initialization of objects..." << std::endl;
+
+        // Initialize all objects
+        for (Object* obj : m_objects)
+            if (!obj->Initialize()) {
+                std::cerr << "Couldn't initialize an object." << std::endl;
+                return false;
+            }
+
+        std::cout << "Initialization of objects completed." << std::endl;
+    }
 
     return true;
 }
