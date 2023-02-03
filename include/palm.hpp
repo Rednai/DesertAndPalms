@@ -18,7 +18,7 @@ public:
     void Cleanup();
 
 private:
-    bool parseTransforms();
+    bool parseTranslations();
 
     unsigned int m_instanceCount;
     std::vector<glm::vec4> m_translations;

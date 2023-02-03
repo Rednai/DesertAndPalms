@@ -45,21 +45,27 @@ bool Renderer::Initialize()
 
     // Initialize all objects
     for (Object* obj : m_objects)
-        obj->Initialize();
+        if (!obj->Initialize()) {
+            std::cerr << "Couldn't initialize an object." << std::endl;
+            return false;
+        }
 
     return true;
 }
 
 void Renderer::Render()
 {
+    // Clear color and depth buffer
     GL_CALL(glClear, GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    // Bind UBO
     GL_CALL(glBindBufferBase, GL_UNIFORM_BUFFER, 0, m_UBO);
 
     // Render all objects
     for (Object* obj : m_objects) 
         obj->Render();
 
+    // Unbind UBO
     GL_CALL(glBindBufferBase, GL_UNIFORM_BUFFER, 0, 0);
 }
 

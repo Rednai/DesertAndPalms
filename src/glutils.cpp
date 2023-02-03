@@ -42,25 +42,43 @@ void CheckGLError(const std::string_view& functionName, const std::string_view& 
     }
 }
 
+/// <summary>
+/// Create a program shader from a vertex file and a fragment file
+/// </summary>
+/// <param name="shaderProgram">GLuint to store the shaderProgram</param>
+/// <param name="vertexFile">Path to the vertex file</param>
+/// <param name="fragmentFile">Path to the fragment file</param>
+/// <returns>True if succeded, false otherwise.</returns>
 bool CreateProgram(GLuint& shaderProgram, const std::string &vertexFile, const std::string &fragmentFile)
 {
+    // Create new program
     shaderProgram = GL_CALL(glCreateProgram);
 
+    // Create a vertex and a fragment shader
     GLuint vertexShader = GL_CALL(glCreateShader, GL_VERTEX_SHADER);
     GLuint fragmentShader = GL_CALL(glCreateShader, GL_FRAGMENT_SHADER);;
 
-    if (!CompileVertexShader(vertexShader, GL_VERTEX_SHADER, vertexFile) // 
-        || !CompileVertexShader(fragmentShader, GL_FRAGMENT_SHADER, fragmentFile) // 
+    // Compile and link both shaders
+    if (!CompileShader(vertexShader, GL_VERTEX_SHADER, vertexFile) 
+        || !CompileShader(fragmentShader, GL_FRAGMENT_SHADER, fragmentFile)
         || !LinkShaderProgram(shaderProgram, vertexShader, fragmentShader))
         return false;
 
+    // Delete both shaders
     GL_CALL(glDeleteShader, vertexShader);
     GL_CALL(glDeleteShader, fragmentShader);
 
     return true;
 }
 
-bool CompileVertexShader(GLuint& shader, const int shaderType, const std::string& sourcePath)
+/// <summary>
+/// Compile a new shader
+/// </summary>
+/// <param name="shader">GLuint of the shader</param>
+/// <param name="shaderType">Type of the shader</param>
+/// <param name="sourcePath">Source code of the shader</param>
+/// <returns>True if succeded, false otherwise.</returns>
+bool CompileShader(GLuint& shader, const int shaderType, const std::string& sourcePath)
 {
     std::string fileContent;
     LoadFile(sourcePath, fileContent);
@@ -90,6 +108,13 @@ bool CompileVertexShader(GLuint& shader, const int shaderType, const std::string
     return true;
 }
 
+/// <summary>
+/// Link two shader in a shader program
+/// </summary>
+/// <param name="shaderProgram">GLuint of the shader program</param>
+/// <param name="vertexShader">GLuint of the compiled vertex shader</param>
+/// <param name="fragmentShader">GLuint of the compiled fragment shader</param>
+/// <returns>True if succeded, false otherwise.</returns>
 bool LinkShaderProgram(const GLuint& shaderProgram, const GLuint& vertexShader, const GLuint& fragmentShader)
 {
     GL_CALL(glAttachShader, shaderProgram, vertexShader);

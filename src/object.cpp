@@ -8,11 +8,16 @@
 
 BEGIN_VISUALIZER_NAMESPACE
 
+/// <summary>
+/// Initialize an object
+/// </summary>
+/// <returns>True if succeded, false otherwise.</returns>
 bool Object::Initialize()
 {
-	// Load Palm object
+	// Create a new object loader
 	objl::Loader file;
 
+	// Load the object file at the given path
 	if (!file.LoadFile(m_objPath)) {
 		std::cerr << "Unable to load obj file : " << m_objPath <<"." << std::endl;
 		return false;
@@ -68,10 +73,13 @@ bool Object::Initialize()
 
 void Object::Render()
 {
+	// Bind VAO
 	GL_CALL(glBindVertexArray, m_VAO);
 
+	// Draw the object
 	GL_CALL(glDrawElements, GL_TRIANGLES, m_IndexCount, GL_UNSIGNED_INT, nullptr);
 
+	// Unbind VAO
 	GL_CALL(glBindVertexArray, 0);
 }
 

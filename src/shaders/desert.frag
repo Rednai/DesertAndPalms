@@ -22,8 +22,6 @@ void main()
     vec3 lightDir = normalize(lightDirection.xyz);
     vec3 normal   = normalize(inNormal);
 
-    // Calculate the vector from the fragment to the eye position
-    // (origin since this is in "eye" or "camera" space)
     vec3 v = normalize(-inPosition);
 
     vec3 reflection = reflect(-lightDir, normal);
