@@ -2,6 +2,7 @@
 
 layout (location = 0) in vec3 inPosition;
 layout (location = 1) in vec3 inNormal;
+layout (location = 2) in vec2 inTexturePosition;
 
 layout (location = 0) out vec4 outColor;
 
@@ -21,8 +22,8 @@ layout (std140, binding = 0) uniform uniformLayout
 
 void main()
 {
-    vec3 ambientColor = ambientColorLeaf.rgb;
-    vec3 diffuseColor = diffuseColorLeaf.rgb;
+    vec3 ambientColor = (inTexturePosition.x == 0.0 && inTexturePosition.y == 0.0 ? ambientColorLeaf : ambientColorTrunk).rgb;
+    vec3 diffuseColor = (inTexturePosition.x == 0.0 && inTexturePosition.y == 0.0 ? diffuseColorLeaf : diffuseColorTrunk).rgb;
     vec3 normal;
 
     if (gl_FrontFacing)

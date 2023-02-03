@@ -21,6 +21,7 @@ bool Object::Initialize()
 	struct vertexData {
 		glm::vec3 position;
 		glm::vec3 normal;
+		glm::vec2 textureCoordinates;
 	};
 
 	{
@@ -29,8 +30,9 @@ bool Object::Initialize()
 		std::vector<vertexData> vertex(m_VertexCount);
 
 		for (unsigned int i = 0; i < m_VertexCount; i++) {
-			vertex[i].position = glm::vec3(file.LoadedVertices[i].Position.X, file.LoadedVertices[i].Position.Y, file.LoadedVertices[i].Position.Z);
-			vertex[i].normal = glm::vec3(file.LoadedVertices[i].Normal.X, file.LoadedVertices[i].Normal.Y, file.LoadedVertices[i].Normal.Z);
+			vertex[i].position			 = glm::vec3(file.LoadedVertices[i].Position.X, file.LoadedVertices[i].Position.Y, file.LoadedVertices[i].Position.Z);
+			vertex[i].normal			 = glm::vec3(file.LoadedVertices[i].Normal.X, file.LoadedVertices[i].Normal.Y, file.LoadedVertices[i].Normal.Z);
+			vertex[i].textureCoordinates = glm::vec2(file.LoadedVertices[i].TextureCoordinate.X, file.LoadedVertices[i].TextureCoordinate.Y);
 		}
 
 		GL_CALL(glCreateBuffers, 1, &m_VBO);
@@ -52,10 +54,13 @@ bool Object::Initialize()
 		GL_CALL(glVertexArrayVertexBuffer, m_VAO, 0, m_VBO, 0, sizeof(vertexData));
 		GL_CALL(glEnableVertexArrayAttrib, m_VAO, 0);
 		GL_CALL(glEnableVertexArrayAttrib, m_VAO, 1);
+		GL_CALL(glEnableVertexArrayAttrib, m_VAO, 2);
 		GL_CALL(glVertexArrayAttribBinding, m_VAO, 0, 0);
 		GL_CALL(glVertexArrayAttribBinding, m_VAO, 1, 0);
+		GL_CALL(glVertexArrayAttribBinding, m_VAO, 2, 0);
 		GL_CALL(glVertexArrayAttribFormat, m_VAO, 0, 3, GL_FLOAT, GL_FALSE, 0);
-		GL_CALL(glVertexArrayAttribFormat, m_VAO, 1, 3, GL_FLOAT, sizeof(glm::vec3), 0);
+		GL_CALL(glVertexArrayAttribFormat, m_VAO, 1, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3));
+		GL_CALL(glVertexArrayAttribFormat, m_VAO, 2, 2, GL_FLOAT, GL_FALSE, sizeof(glm::vec3) * 2);
 	}
 
 	return true;
