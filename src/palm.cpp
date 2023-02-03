@@ -18,7 +18,7 @@ bool Palm::Initialize()
 	GL_CALL(glCreateBuffers, 1, &m_SSBO);
 	GL_CALL(glNamedBufferStorage, m_SSBO, m_instanceCount * sizeof(glm::vec4), m_translations.data(), 0);
 
-	if (!CreateProgram(m_ShaderProgram, "../../src/shaders/palm.vert", "../../src/shaders/phong.frag")) return false;
+	if (!CreateProgram(m_ShaderProgram, "../../src/shaders/palm.vert", "../../src/shaders/palm.frag")) return false;
 
 	return true;
 }
@@ -27,17 +27,19 @@ void Palm::Render()
 {
 	GL_CALL(glUseProgram, m_ShaderProgram);
 
-	GLint ambientColor	= glGetUniformLocation(m_ShaderProgram, "ambientColor");
-	GLint diffuseColor	= glGetUniformLocation(m_ShaderProgram, "diffuseColor");
+	GLint ambientColorTrunk = glGetUniformLocation(m_ShaderProgram, "ambientColorTrunk");
+	GLint diffuseColorTrunk = glGetUniformLocation(m_ShaderProgram, "diffuseColorTrunk");
+	GLint ambientColorLeaf = glGetUniformLocation(m_ShaderProgram, "ambientColorLeaf");
+	GLint diffuseColorLeaf = glGetUniformLocation(m_ShaderProgram, "diffuseColorLeaf");
 	GLint specularColor = glGetUniformLocation(m_ShaderProgram, "specularColor");
 	GLint shininess		= glGetUniformLocation(m_ShaderProgram, "shininess");
-	GLint irradiPerp	= glGetUniformLocation(m_ShaderProgram, "irradiPerp");
 
-	glUniform4f(ambientColor, 0.53f, 0.77f, 0.34f, 1.0f);
-	glUniform4f(diffuseColor, 0.53f, 0.77f, 0.34f, 1.0f);
-	glUniform4f(specularColor, 0.5f, 0.5f, 0.5f, 1.0f);
-	glUniform1f(shininess, 0.5f);
-	glUniform1f(irradiPerp, 0.5f);
+	glUniform4f(ambientColorTrunk, 0.149f, 0.121f, 0.094f, 1.0f);
+	glUniform4f(diffuseColorTrunk, 0.309f, 0.231f, 0.192f, 1.0f);
+	glUniform4f(ambientColorLeaf, 0.121f, 0.301f, 0.125f, 1.0f);
+	glUniform4f(diffuseColorLeaf, 0.345f, 0.521f, 0.388f, 1.0f);
+	glUniform4f(specularColor, 0.0f, 0.0f, 0.0f, 0.0f);
+	glUniform1f(shininess, 0.1f);
 
 	GL_CALL(glBindVertexArray, m_VAO);
 

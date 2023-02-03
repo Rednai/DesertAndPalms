@@ -9,7 +9,7 @@ bool Desert::Initialize()
 
 	if (!Object::Initialize()) return false;
 
-	if (!CreateProgram(m_ShaderProgram, "../../src/shaders/desert.vert", "../../src/shaders/phong.frag")) return false;
+	if (!CreateProgram(m_ShaderProgram, "../../src/shaders/desert.vert", "../../src/shaders/desert.frag")) return false;
 
 	return true;
 }
@@ -22,13 +22,11 @@ void Desert::Render()
 	GLint diffuseColor	= glGetUniformLocation(m_ShaderProgram, "diffuseColor");
 	GLint specularColor = glGetUniformLocation(m_ShaderProgram, "specularColor");
 	GLint shininess		= glGetUniformLocation(m_ShaderProgram, "shininess");
-	GLint irradiPerp	= glGetUniformLocation(m_ShaderProgram, "irradiPerp");
 
 	glUniform4f(ambientColor, 0.20f, 0.09f, 0.0f, 1.0f);
 	glUniform4f(diffuseColor, 0.87f, 0.86f, 0.67f, 1.0f);
 	glUniform4f(specularColor, 0.0f, 0.0f, 0.0f, 0.0f);
-	glUniform1f(shininess, 1.0f);
-	glUniform1f(irradiPerp, 0.5f);
+	glUniform1f(shininess, 0.1f);
 
     Object::Render();
 }

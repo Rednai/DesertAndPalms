@@ -30,8 +30,8 @@ bool Renderer::Initialize()
 
         UBOData uboData;
 
-        uboData.viewProjectionMatrix = m_Camera->GetProjectionMatrix();
-        uboData.lightDirection       = glm::vec4(0.3f, -1.0f, 0.3f, 0.0f);
+        uboData.viewProjectionMatrix = m_Camera->GetViewProjectionMatrix();
+        uboData.lightDirection       = glm::vec4(0.0f, -1.0f, 0.0f, 0.0f);
         uboData.lightColor           = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
         m_UBOData = (UBOData *)GL_CALL(glMapNamedBufferRange, m_UBO, 0, UBOSize, GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_FLUSH_EXPLICIT_BIT);

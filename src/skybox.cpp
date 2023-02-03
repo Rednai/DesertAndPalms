@@ -1,17 +1,13 @@
 #include <skybox.hpp>
 #include <shader_m.h>
 #include <glutils.hpp>
+
 namespace fs = std::filesystem;
 
 BEGIN_VISUALIZER_NAMESPACE
 
 bool Skybox::Initialize()
 {
-    std::cout << "Start load shader " << std::endl;
-    Shader skyboxShader("../../src/shaders/skybox.vert", "../../src/shaders/skybox.frag");
-
-    std::cout << "GOOD for load shader " << std::endl;
-
     float cubeVertices[] = {
         // positions          // normals
         -0.5f, -0.5f, -0.5f,  0.0f,  0.0f, -1.0f,
@@ -101,10 +97,10 @@ bool Skybox::Initialize()
          1.0f, -1.0f,  1.0f
     };
 
-    GL_CALL(glGenVertexArrays, 1, &skyboxVAO);
-    GL_CALL(glGenBuffers, 1, &skyboxVBO);
-    GL_CALL(glBindVertexArray, skyboxVAO);
-    GL_CALL(glBindBuffer, GL_ARRAY_BUFFER, skyboxVBO);
+    GL_CALL(glGenVertexArrays, 1, &m_skyboxVAO);
+    GL_CALL(glGenBuffers, 1, &m_skyboxVBO);
+    GL_CALL(glBindVertexArray, m_skyboxVAO);
+    GL_CALL(glBindBuffer, GL_ARRAY_BUFFER, m_skyboxVBO);
     GL_CALL(glBufferData, GL_ARRAY_BUFFER, sizeof(skyboxVertices), &skyboxVertices, GL_STATIC_DRAW);
     GL_CALL(glEnableVertexAttribArray, 0);
     GL_CALL(glVertexAttribPointer, 0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
@@ -118,45 +114,37 @@ bool Skybox::Initialize()
         parentDir + "/image/front.jpg",
         parentDir + "/image/back.jpg"
     };
-    cubemapTexture = loadCubemap(faces);
-
-    skyboxShader.use();
-    skyboxShader.setInt("skybox", 0);
+    m_cubemapTexture = LoadCubemap(faces);
 
     return true;
 }
 
 void Skybox::Render()
 {
-  LoadSkyBoxShader();
-}
+    glm::mat4 view = glm::mat4(glm::mat3(m_Camera->GetViewMatrix()));
+    glm::mat4 projection = m_Camera->GetProjectionMatrix();
 
-void Skybox::Cleanup()
-{
-
-}
-
-void Skybox::LoadSkyBoxShader() {
     Shader skyboxShader("../../src/shaders/skybox.vert", "../../src/shaders/skybox.frag");
-    GL_CALL(glDepthFunc, GL_LEQUAL);  // change depth function so depth test passes when values are equal to depth buffer's content
     skyboxShader.use();
-    Camera camera = *m_Camera.get();
-    glm::mat4 view = camera.GetViewMatrix();
-    view = glm::mat4(glm::mat3(camera.GetViewMatrix())); // remove translation from the view matrix
-    glm::mat4 projection = glm::perspective(camera.GetFOV(), camera.GetAspectRatio(), camera.GetNear(), camera.GetFar());
+
+    skyboxShader.setInt("skybox", 0);
     skyboxShader.setMat4("view", view);
     skyboxShader.setMat4("projection", projection);
 
-    GL_CALL(glBindVertexArray, skyboxVAO);
+    GL_CALL(glDepthFunc, GL_LEQUAL);  // change depth function so depth test passes when values are equal to depth buffer's content
+    
+    GL_CALL(glBindVertexArray, m_skyboxVAO);
     GL_CALL(glActiveTexture, GL_TEXTURE0);
-    GL_CALL(glBindTexture, GL_TEXTURE_CUBE_MAP, cubemapTexture);
+    GL_CALL(glBindTexture, GL_TEXTURE_CUBE_MAP, m_cubemapTexture);
     GL_CALL(glDrawArrays, GL_TRIANGLES, 0, 36);
     GL_CALL(glBindVertexArray, 0);
-    GL_CALL(glDepthFunc, GL_LESS);
 
+    GL_CALL(glDepthFunc, GL_LESS);
 }
 
-unsigned int Skybox::loadCubemap(std::vector<std::string> faces)
+void Skybox::Cleanup() {}
+
+unsigned int Skybox::LoadCubemap(std::vector<std::string> faces)
 {
     unsigned int textureID;
     GL_CALL(glGenTextures, 1, &textureID);
